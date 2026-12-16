@@ -1,0 +1,34 @@
+# Render Blueprint for Gas Scholars Hub: ONE web service serves the website (/) and the API.
+# If you already created the service in the dashboard you do not need this file: just make sure its settings match
+# (Runtime: Docker, Dockerfile path ./Dockerfile, Docker context ./, Health check path /health).
+# Secrets are `sync: false`: Render asks for them in the dashboard and they are never stored in Git.
+# The Firebase service-account key is added as a *Secret File* in the dashboard (see docs/DEPLOY_RENDER.md).
+
+services:
+  - type: web
+    name: gsh
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    dockerContext: .              # repository root, so BOTH backend/ and frontend/ are in the build
+    region: frankfurt             # closest Render region to Ghana
+    plan: starter                 # a paid instance is strongly recommended: free instances sleep, making OTP slow
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: ENV
+        value: production
+      - key: FIREBASE_PROJECT_ID
+        value: gas-system-a8578
+      - key: GOOGLE_APPLICATION_CREDENTIALS
+        value: /etc/secrets/firebase-service-account.json
+      - key: TRUSTED_PROXY_HOPS       # verify after deploy with /admin/diagnostics/client-ip
+        value: "1"
+      - key: PAYOUT_ENCRYPTION_KEY
+        sync: false
+      - key: ARKESEL_API_KEY
+        sync: false
+      - key: ARKESEL_SENDER_ID
+        value: GasSchHub
+      - key: PAYSTACK_SECRET_KEY
+        sync: false
+      # ALLOWED_ORIGINS is intentionally NOT set: the website and API share one origin, so no cross-origin access is allowed.
