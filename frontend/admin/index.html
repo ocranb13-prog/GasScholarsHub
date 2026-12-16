@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Super Admin · Gas Scholars Hub</title>
+  <link rel="stylesheet" href="/shared/css/tokens.css" />
+  <link rel="stylesheet" href="/shared/css/glass.css" />
+  <link rel="stylesheet" href="https://cdn-uicons.flaticon.com/2.6.0/uicons-regular-rounded/css/uicons-regular-rounded.css" />
+</head>
+<body>
+  <div class="shell">
+    <nav class="glass sidebar" aria-label="Main">
+      <div class="logo" role="img" aria-label="Gas Scholars Hub"></div>
+      <button class="nav-btn active" data-view="overview" data-tip="Overview" aria-label="Overview"><i class="fi fi-rr-home"></i></button>
+      <button class="nav-btn" data-view="users" data-tip="Users" aria-label="Users"><i class="fi fi-rr-users"></i></button>
+      <button class="nav-btn" data-view="audit" data-tip="Audit logs" aria-label="Audit logs"><i class="fi fi-rr-document"></i></button>
+      <div class="spacer"></div>
+      <button class="nav-btn" id="logoutBtn" data-tip="Sign out" aria-label="Sign out"><i class="fi fi-rr-sign-out-alt"></i></button>
+    </nav>
+
+    <div class="main">
+      <header class="glass topbar">
+        <h1 id="pageTitle">Overview</h1>
+        <div class="profile-chip">
+          <div class="avatar" id="avatar">…</div>
+          <div><b id="meName">Loading…</b><small id="meRole"></small></div>
+        </div>
+      </header>
+
+      <!-- Overview -->
+      <section id="view-overview" class="stack">
+        <div class="grid stats" id="stats"></div>
+        <div class="glass card">
+          <h3>Platform status</h3>
+          <p class="muted" style="margin:8px 0 0;font-size:.9rem">
+            Phase 1 foundation is live: authentication, roles, audit logging and user management.
+            Station approvals, orders and payments arrive in the next phases.
+          </p>
+        </div>
+      </section>
+
+      <!-- Users -->
+      <section id="view-users" class="stack hidden">
+        <div class="glass card">
+          <div class="row between" style="flex-wrap:wrap">
+            <div class="row" style="flex-wrap:wrap">
+              <select class="input" id="roleFilter" style="width:auto" aria-label="Filter by role">
+                <option value="">All roles</option>
+                <option value="super_admin">Super Admin</option>
+                <option value="station_admin">Station Admin</option>
+                <option value="sales_staff">Sales Staff</option>
+                <option value="delivery_operator">Delivery Operator</option>
+                <option value="customer">Customer</option>
+              </select>
+              <select class="input" id="statusFilter" style="width:auto" aria-label="Filter by status">
+                <option value="">Any status</option>
+                <option value="active">Active</option>
+                <option value="suspended">Suspended</option>
+              </select>
+            </div>
+            <button class="btn btn-primary" id="newAdminBtn"><i class="fi fi-rr-plus"></i> New super admin</button>
+          </div>
+        </div>
+        <div class="glass card table-wrap">
+          <table>
+            <thead><tr><th>User</th><th>Role</th><th>Contact</th><th>Status</th><th>Joined</th><th></th></tr></thead>
+            <tbody id="usersBody"><tr><td colspan="6" class="empty">Loading…</td></tr></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Audit -->
+      <section id="view-audit" class="stack hidden">
+        <div class="glass card table-wrap">
+          <table>
+            <thead><tr><th>When</th><th>Action</th><th>Actor</th><th>Target</th><th>IP</th></tr></thead>
+            <tbody id="auditBody"><tr><td colspan="5" class="empty">Loading…</td></tr></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <dialog id="adminDialog">
+    <form id="adminForm" class="stack" novalidate>
+      <h3>New super admin</h3>
+      <p class="muted" style="margin:0;font-size:.85rem">Full platform access. Use a Scholars Hub email only.</p>
+      <div class="field"><label for="aName">Full name</label><input class="input" id="aName" required /></div>
+      <div class="field"><label for="aEmail">Email</label><input class="input" id="aEmail" type="email" required /></div>
+      <div class="field"><label for="aPhone">Phone (optional)</label><input class="input" id="aPhone" type="tel" /></div>
+      <div class="field"><label for="aPass">Temporary password (min 12 characters)</label><input class="input" id="aPass" type="password" autocomplete="new-password" required /></div>
+      <div class="form-error" id="aError" role="alert"></div>
+      <div class="row" style="justify-content:flex-end">
+        <button class="btn" type="button" id="aCancel">Cancel</button>
+        <button class="btn btn-primary" type="submit" id="aSubmit">Create</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script type="module" src="/admin/admin.js"></script>
+</body>
+</html>

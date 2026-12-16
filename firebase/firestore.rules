@@ -1,0 +1,78 @@
+rules_version = '2';
+
+// GSH security model
+//  * Everything is denied by default.
+//  * Clients can NEVER write. All writes go through the FastAPI backend (the Admin SDK bypasses rules).
+//  * Clients read only their own data, their own station's data, or deliberately public catalogue data.
+//  * Roles come from server-issued custom claims; the browser cannot grant itself a role.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function role() { return request.auth.token.role; }
+    function isSuper() { return signedIn() && role() == 'super_admin'; }
+    function isStationStaff() {
+      return signedIn() && (role() == 'station_admin' || role() == 'sales_staff');
+    }
+    function myStation() { return request.auth.token.stationId; }
+    function myPartner() { return request.auth.token.partnerId; }
+
+    match /users/{uid} {
+      allow read: if signedIn() && (request.auth.uid == uid || isSuper());
+      allow write: if false;
+    }
+
+    match /customers/{uid} {
+      allow read: if signedIn() && (request.auth.uid == uid || isSuper());
+      allow write: if false;
+    }
+
+    // PRIVATE station record (owner email/phone, licence numbers, payout code, review notes).
+    match /stations/{stationId} {
+      allow read: if isSuper() || (isStationStaff() && myStation() == stationId);
+      allow write: if false;
+    }
+
+    // PUBLIC station profile: safe fields only, and only while the station is approved.
+    match /stationPublic/{stationId} {
+      allow read: if signedIn();
+      allow write: if false;
+    }
+
+    // Public catalogue
+    match /products/{id} { allow read: if signedIn(); allow write: if false; }
+    match /zones/{id}    { allow read: if signedIn(); allow write: if false; }
+
+    // Prices, stock and zone fees are served through the API, which checks that the station is
+    // approved. Clients cannot read these collections directly.
+    match /stationInventory/{id} { allow read, write: if false; }
+    match /stationZones/{id}     { allow read, write: if false; }
+
+    match /orders/{orderId} {
+      allow read: if signedIn() && (
+        resource.data.customerUid == request.auth.uid
+        || isSuper()
+        || (isStationStaff() && resource.data.stationId == myStation())
+        || (role() == 'delivery_operator' && resource.data.partnerId == myPartner())
+      );
+      allow write: if false;
+    }
+
+    match /deliveryPartners/{partnerId} {
+      allow read: if isSuper() || (role() == 'delivery_operator' && myPartner() == partnerId);
+      allow write: if false;
+    }
+
+    match /auditLogs/{id} { allow read: if isSuper(); allow write: if false; }
+    match /settings/{id}  { allow read: if isSuper(); allow write: if false; }
+
+    // Backend-only collections: bank details (encrypted), payments, webhooks, rate limits.
+    match /stationPayouts/{id} { allow read, write: if false; }
+    match /payments/{id}       { allow read, write: if false; }
+    match /webhookEvents/{id}  { allow read, write: if false; }
+    match /rateLimits/{id}     { allow read, write: if false; }
+
+    // Everything else: denied
+    match /{document=**} { allow read, write: if false; }
+  }
+}

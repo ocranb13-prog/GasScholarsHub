@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Sign in · Gas Scholars Hub</title>
+  <link rel="stylesheet" href="/shared/css/tokens.css" />
+  <link rel="stylesheet" href="/shared/css/glass.css" />
+  <link rel="stylesheet" href="https://cdn-uicons.flaticon.com/2.6.0/uicons-regular-rounded/css/uicons-regular-rounded.css" />
+  <link rel="stylesheet" href="https://cdn-uicons.flaticon.com/2.6.0/uicons-brands/css/uicons-brands.css" />
+</head>
+<body>
+  <main class="auth-wrap">
+    <section class="glass auth-card">
+      <img class="auth-logo" src="/shared/assets/logo.jpg" alt="Gas Scholars Hub" />
+      <h1>Sign in or create your account</h1>
+      <p class="sub muted" id="sub">Order cooking gas in minutes. Choose how you'd like to continue.</p>
+
+      <div id="chooser" class="stack">
+        <button class="btn btn-block" id="googleBtn" type="button"><i class="fi fi-brands-google"></i> Continue with Google</button>
+        <button class="btn btn-block" id="appleBtn" type="button"><i class="fi fi-brands-apple"></i> Continue with Apple</button>
+        <div class="divider"><span>or</span></div>
+        <form id="phoneForm" class="stack" novalidate>
+          <div class="field">
+            <label for="phone">Mobile number</label>
+            <input class="input" id="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="024 412 3456" required />
+          </div>
+          <button class="btn btn-primary btn-block" id="sendBtn" type="submit"><i class="fi fi-rr-smartphone"></i> Continue with phone number</button>
+        </form>
+        <div class="form-error" id="error" role="alert"></div>
+      </div>
+
+      <form id="codeForm" class="stack hidden" novalidate>
+        <div class="field">
+          <label for="code">Enter the code sent to <span id="shownPhone"></span></label>
+          <input class="input" id="code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="123456" required />
+        </div>
+        <div class="form-error" id="codeError" role="alert"></div>
+        <button class="btn btn-primary btn-block" id="verifyBtn" type="submit">Verify &amp; continue</button>
+        <button class="btn btn-block" id="backBtn" type="button">Use a different option</button>
+      </form>
+
+      <p class="tagline"><a href="/login.html">Station team or delivery partner? Sign in here</a></p>
+      <p class="tagline">Your Gas. Your Doorstep. Your Convenience.</p>
+    </section>
+  </main>
+
+  <script type="module" src="/customer/login.js"></script>
+</body>
+</html>
