@@ -46,8 +46,46 @@ export const initials = (name) =>
 
 export const ROLE_LABELS = {
   super_admin: "Super Admin",
+  admin: "Administrator",
   station_admin: "Station Admin",
   sales_staff: "Sales Staff",
-  delivery_operator: "Delivery Operator",
+  delivery_operator: "Delivery Partner",
   customer: "Customer",
 };
+
+/** Show/hide button for a password field. */
+export function attachPasswordToggle(input, button) {
+  button.type = "button";
+  button.setAttribute("aria-label", "Show password");
+  button.innerHTML = icon("eye");
+  button.addEventListener("click", () => {
+    const show = input.type === "password";
+    input.type = show ? "text" : "password";
+    button.innerHTML = icon(show ? "eye-crossed" : "eye");
+    button.setAttribute("aria-label", show ? "Hide password" : "Show password");
+  });
+}
+
+/** Strong random password using the browser's cryptographic generator (no look-alike characters). */
+export function generatePassword(length = 16) {
+  const groups = ["ABCDEFGHJKLMNPQRSTUVWXYZ", "abcdefghijkmnpqrstuvwxyz", "23456789", "!@#$%*-_"];
+  const all = groups.join("");
+  const pick = (chars) => {
+    const limit = 256 - (256 % chars.length); // reject values that would bias the choice
+    const buf = new Uint8Array(1);
+    for (;;) {
+      crypto.getRandomValues(buf);
+      if (buf[0] < limit) return chars[buf[0] % chars.length];
+    }
+  };
+  const out = groups.map(pick); // at least one of each kind
+  while (out.length < length) out.push(pick(all));
+  for (let i = out.length - 1; i > 0; i--) { // Fisher-Yates shuffle
+    const buf = new Uint8Array(1);
+    let j;
+    do { crypto.getRandomValues(buf); } while (buf[0] >= 256 - (256 % (i + 1)));
+    j = buf[0] % (i + 1);
+    [out[i], out[j]] = [out[j], out[i]];
+  }
+  return out.join("");
+}

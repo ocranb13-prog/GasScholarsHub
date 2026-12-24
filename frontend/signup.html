@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Sign Up · Gas Scholars Hub</title>
+  <link rel="stylesheet" href="/shared/css/tokens.css" />
+  <link rel="stylesheet" href="/shared/css/glass.css" />
+  <link rel="stylesheet" href="https://cdn-uicons.flaticon.com/2.6.0/uicons-regular-rounded/css/uicons-regular-rounded.css" />
+</head>
+<body>
+  <main class="auth-wrap">
+    <section class="glass auth-card">
+      <img class="auth-logo" src="/shared/assets/logo.jpg" alt="Gas Scholars Hub" />
+      <h1>Create your account</h1>
+      <p class="sub muted">Order cooking gas in minutes.</p>
+
+      <form id="form" class="stack" novalidate>
+        <div class="field">
+          <label for="fullName">Full name</label>
+          <input class="input" id="fullName" type="text" autocomplete="name" maxlength="100" required />
+        </div>
+        <div class="field">
+          <label for="email">Email address</label>
+          <input class="input" id="email" type="email" autocomplete="email" autocapitalize="none" spellcheck="false" required />
+        </div>
+        <div class="field">
+          <label for="phone">Phone number</label>
+          <input class="input" id="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="024 412 3456" required />
+        </div>
+        <div class="field">
+          <label for="password">Password</label>
+          <div class="pw-wrap">
+            <input class="input" id="password" type="password" autocomplete="new-password" required />
+            <button class="pw-toggle" id="togglePw"></button>
+          </div>
+          <span class="hint">At least 12 characters, with letters and numbers.</span>
+        </div>
+        <div class="field">
+          <label for="confirmPassword">Confirm password</label>
+          <div class="pw-wrap">
+            <input class="input" id="confirmPassword" type="password" autocomplete="new-password" required />
+            <button class="pw-toggle" id="toggleConfirm"></button>
+          </div>
+        </div>
+        <div class="form-error" id="error" role="alert"></div>
+        <button class="btn btn-primary btn-block" id="submit" type="submit">Sign Up</button>
+      </form>
+
+      <p class="tagline">Already have an account? <a href="/login">Login</a></p>
+      <p class="tagline"><a href="/customer/login.html">Sign up with Google, Apple or a phone number instead</a></p>
+    </section>
+  </main>
+  <script type="module" src="/signup.js"></script>
+</body>
+</html>

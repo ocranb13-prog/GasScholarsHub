@@ -7,7 +7,7 @@ from pydantic import AfterValidator, BaseModel, ConfigDict, StringConstraints, m
 _CONTROL = re.compile(r"[\x00-\x1f\x7f]")
 
 # Fields whose value must reach Firebase exactly as typed (stripping would break sign-in).
-_VERBATIM_KEYS = {"password"}
+_VERBATIM_KEYS = {"password", "confirmPassword", "newPassword", "temporaryPassword"}
 
 _WEAK = ("password", "12345678", "qwertyuiop", "gasscholars", "scholarshub")
 
@@ -53,3 +53,7 @@ StrongPassword = Annotated[
     StringConstraints(strip_whitespace=False, min_length=12, max_length=128),
     AfterValidator(_check_strength),
 ]
+
+
+# A password typed a second time (confirmation). Never trimmed; compared with the first by the endpoint.
+PasswordText = Annotated[str, StringConstraints(strip_whitespace=False, min_length=1, max_length=128)]

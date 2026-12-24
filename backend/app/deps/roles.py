@@ -5,6 +5,30 @@ from app.core.firebase import db
 from app.deps.auth import CurrentUser, get_current_user
 
 
+# Delegated powers an ordinary Admin may be given by a Super Admin. Super Admin always has all of them.
+PERMISSIONS = ("users.view", "stations.review", "catalogue.manage", "audit.view")
+
+
+def check_permission(user: CurrentUser, permission: str) -> None:
+    if user.role == "super_admin":
+        return
+    if user.role == "admin" and permission in user.permissions:
+        return
+    raise AppError(403, "forbidden", "You do not have permission to do this.")
+
+
+def require_permission(permission: str):
+    """FastAPI dependency factory: Super Admin, or an Admin who was explicitly granted `permission`."""
+    if permission not in PERMISSIONS:
+        raise ValueError(f"Unknown permission: {permission}")
+
+    def dependency(user: CurrentUser = Depends(get_current_user)) -> CurrentUser:
+        check_permission(user, permission)
+        return user
+
+    return dependency
+
+
 def check_role(user: CurrentUser, allowed: tuple[str, ...]) -> None:
     if user.role not in allowed:
         raise AppError(403, "forbidden", "You do not have permission to do this.")

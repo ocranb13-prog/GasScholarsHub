@@ -28,15 +28,15 @@ def test_health_still_works():
     assert client.get("/health").json() == {"status": "ok"}
 
 
-@pytest.mark.parametrize("path", ["/login", "/register", "/customer/login", "/login.html", "/customer/login.html", "/admin", "/admin/"])
+@pytest.mark.parametrize("path", ["/login", "/register", "/signup", "/forgot-password", "/change-password", "/customer/login", "/login.html", "/customer/login.html", "/admin", "/admin/", "/customer/index.html", "/station/index.html", "/sales/index.html", "/delivery/index.html"])
 def test_pages_and_clean_urls_load(path):
     res = client.get(path)
     assert res.status_code == 200, path
     assert res.headers["content-type"].startswith("text/html")
 
 
-def test_register_maps_to_the_customer_sign_in_page():
-    assert client.get("/register").text == client.get("/customer/login.html").text
+def test_register_maps_to_the_sign_up_page():
+    assert client.get("/register").text == client.get("/signup.html").text
 
 
 # ---------------------------------------------------------------- every asset a page references must load
@@ -45,7 +45,7 @@ def referenced_local_assets(html: str):
     return {m for m in re.findall(r'(?:href|src)="(/[^"#?]+)"', html)}
 
 
-@pytest.mark.parametrize("page", ["/", "/login", "/customer/login", "/admin"])
+@pytest.mark.parametrize("page", ["/", "/login", "/signup", "/forgot-password", "/change-password", "/customer/login", "/admin", "/customer/index.html", "/station/index.html", "/sales/index.html", "/delivery/index.html"])
 def test_every_local_asset_referenced_by_each_page_loads(page):
     assets = referenced_local_assets(client.get(page).text)
     assert assets, "page references no local assets: test would be meaningless"
@@ -55,7 +55,7 @@ def test_every_local_asset_referenced_by_each_page_loads(page):
 
 
 def test_modules_imported_by_scripts_load():
-    for path in ["/shared/js/auth.js", "/shared/js/api.js", "/shared/js/ui.js", "/shared/js/firebase.js", "/shared/js/config.js"]:
+    for path in ["/shared/js/auth.js", "/shared/js/api.js", "/shared/js/ui.js", "/shared/js/firebase.js", "/shared/js/config.js", "/shared/js/dashboard.js", "/index.js", "/login.js", "/signup.js", "/forgot-password.js", "/change-password.js", "/admin/admin.js"]:
         assert client.get(path).status_code == 200, path
 
 
@@ -223,3 +223,56 @@ def test_missing_website_is_a_startup_error_in_production(monkeypatch, tmp_path)
 ])
 def test_static_vs_api_classification(method, path, expected):
     assert is_static_request(method, path) is expected
+
+
+# ---------------------------------------------------------------- the experience asked for
+
+def visible_text(html: str) -> str:
+    import re
+    html = re.sub(r"<(script|style)[^>]*>.*?</\1>", "", html, flags=re.S | re.I)
+    return re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", html)).strip()
+
+
+def test_welcome_screen_shows_only_logo_login_and_signup():
+    html = client.get("/").text
+    assert 'alt="Gas Scholars Hub"' in html and "/shared/assets/logo.jpg" in html
+    assert "Welcome to Gas Scholars Hub" in html
+    assert re.findall(r'<a [^>]*href="([^"]+)"', html) == ["/login", "/signup"]
+    assert len(re.findall(r"<button", html)) == 0
+    text = visible_text(html).lower()
+    for word in ("customer", "staff", "administrator", "admin", "station", "delivery", "partner", "select your role", "i am a"):
+        assert word not in text, f"welcome screen must not mention '{word}': no role selection"
+    assert client.get("/login").status_code == 200 and client.get("/signup").status_code == 200
+
+
+def test_there_is_one_universal_login_page_with_every_requested_control():
+    html = client.get("/login").text
+    assert "Email address or username" in html
+    assert 'id="identifier"' in html and 'id="password"' in html and 'type="password"' in html
+    assert 'id="togglePw"' in html                                   # show / hide password
+    assert 'href="/forgot-password"' in html                         # forgot password
+    assert ">Login</button>" in html
+    for word in ("select your role", "i am a", "customer login", "staff login", "admin login"):
+        assert word not in visible_text(html).lower(), "no role-selection on the login page"
+    js = client.get("/login.js").text
+    assert "passwordLogin" in js and "goHome" in js
+
+
+def test_sign_up_form_has_exactly_the_requested_fields_and_no_role_field():
+    html = client.get("/signup").text
+    inputs = re.findall(r'<input[^>]*id="([^"]+)"', html)
+    assert inputs == ["fullName", "email", "phone", "password", "confirmPassword"]
+    assert "<select" not in html and 'name="role"' not in html and 'id="role"' not in html
+
+    js = client.get("/signup.js").text
+    submitted = re.search(r"const form = \{(.*?)\};", js, re.S).group(1)
+    assert re.findall(r"(\w+):", submitted) == ["fullName", "email", "phone", "password", "confirmPassword"]
+
+    auth_js = client.get("/shared/js/auth.js").text
+    assert "body: { fullName, email, phone, password, confirmPassword }" in auth_js, "sign-up must send these five fields and nothing else"
+
+
+def test_pages_never_decide_the_role_the_backend_does():
+    config = client.get("/shared/js/config.js").text
+    auth_js = client.get("/shared/js/auth.js").text
+    assert "ROLE_HOME" not in config and "me.home" in auth_js

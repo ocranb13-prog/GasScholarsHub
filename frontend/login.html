@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Sign in · Gas Scholars Hub</title>
+  <title>Login · Gas Scholars Hub</title>
   <link rel="stylesheet" href="/shared/css/tokens.css" />
   <link rel="stylesheet" href="/shared/css/glass.css" />
   <link rel="stylesheet" href="https://cdn-uicons.flaticon.com/2.6.0/uicons-regular-rounded/css/uicons-regular-rounded.css" />
@@ -12,27 +12,32 @@
   <main class="auth-wrap">
     <section class="glass auth-card">
       <img class="auth-logo" src="/shared/assets/logo.jpg" alt="Gas Scholars Hub" />
-      <h1>Staff &amp; partner sign in</h1>
-      <p class="sub muted">Admins, station teams and delivery operators.</p>
+      <h1>Login</h1>
+      <p class="sub muted">Welcome back. Enter your details to continue.</p>
 
       <form id="form" class="stack" novalidate>
         <div class="field">
-          <label for="email">Email</label>
-          <input class="input" id="email" type="email" autocomplete="username" placeholder="you@example.com" required />
+          <label for="identifier">Email address or username</label>
+          <input class="input" id="identifier" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" required />
         </div>
         <div class="field">
           <label for="password">Password</label>
-          <input class="input" id="password" type="password" autocomplete="current-password" placeholder="••••••••••••" required />
+          <div class="pw-wrap">
+            <input class="input" id="password" type="password" autocomplete="current-password" required />
+            <button class="pw-toggle" id="togglePw"></button>
+          </div>
+        </div>
+        <div class="link-row">
+          <a href="/forgot-password">Forgot password?</a>
+          <a href="/signup">Create an account</a>
         </div>
         <div class="form-error" id="error" role="alert"></div>
-        <button class="btn btn-primary btn-block" id="submit" type="submit">Sign in</button>
+        <button class="btn btn-primary btn-block" id="submit" type="submit">Login</button>
       </form>
 
-      <p class="tagline"><a href="/customer/login.html">Customer? Sign in with your phone</a></p>
-      <p class="tagline">Your Gas. Your Doorstep. Your Convenience.</p>
+      <p class="tagline"><a href="/customer/login.html">Prefer Google, Apple or a phone number?</a></p>
     </section>
   </main>
-
   <script type="module" src="/login.js"></script>
 </body>
 </html>

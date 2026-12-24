@@ -1,15 +1,17 @@
+import time
+
 from fastapi import APIRouter, Depends, Request
 from fastapi.security import HTTPAuthorizationCredentials
 from firebase_admin import auth
 from google.cloud.firestore_v1.base_query import FieldFilter
-from pydantic import Field
-from app.core.schemas import StrictModel
+from pydantic import EmailStr, Field
+from app.core.schemas import PasswordText, StrictModel, StrongPassword
 
 from app.core.config import get_settings
 from app.core.errors import AppError
 from app.core.firebase import SERVER_TIMESTAMP, db
 from app.core.http import client_ip, serialize
-from app.deps.auth import CurrentUser, bearer, decode_token, get_current_user
+from app.deps.auth import ROLE_HOME, CurrentUser, bearer, decode_token, get_current_user_allow_pending
 from app.services import arkesel
 from app.services.audit import write_audit
 from app.services.phone import normalize_gh_phone
@@ -123,6 +125,100 @@ def verify_otp(body: OtpVerify, request: Request):
     return {"token": token.decode() if isinstance(token, bytes) else token}
 
 
+class RegisterBody(StrictModel):
+    """Public customer sign-up. There is deliberately NO role field: unknown fields are rejected, and the role
+    is always set to "customer" on the server."""
+    fullName: str = Field(min_length=2, max_length=100)
+    email: EmailStr
+    phone: str = Field(min_length=9, max_length=20)
+    password: StrongPassword
+    confirmPassword: PasswordText
+
+
+@router.post("/register", status_code=201)
+def register_customer(body: RegisterBody, request: Request):
+    ip = client_ip(request)
+    if body.password != body.confirmPassword:
+        raise AppError(422, "password_mismatch", "The two passwords do not match.")
+    try:
+        phone = normalize_gh_phone(body.phone)
+    except ValueError:
+        raise AppError(422, "invalid_phone", "Enter a valid Ghana mobile number, e.g. 024 412 3456.")
+
+    email = body.email.lower()
+    if not (allow(f"register-ip:{ip}", 10, 3600) and allow(f"register-email:{email}", 5, 3600)):
+        raise AppError(429, "too_many_requests", "Too many sign-up attempts. Please try again later.")
+
+    try:
+        fb_user = auth.create_user(email=email, password=body.password, display_name=body.fullName)
+    except auth.EmailAlreadyExistsError:
+        raise AppError(409, "email_in_use", "An account with this email already exists. Please log in instead.")
+
+    try:
+        auth.set_custom_user_claims(fb_user.uid, {"role": "customer"})
+        batch = db().batch()
+        batch.set(
+            db().collection("users").document(fb_user.uid),
+            {
+                "uid": fb_user.uid, "role": "customer", "status": "active", "name": body.fullName, "email": email,
+                "username": None, "loginType": "email",
+                # The number typed at sign-up is NOT verified, so it is kept apart from `phone`. Only a number
+                # verified by SMS code becomes `phone` (and can then be used to sign in), which stops anyone
+                # claiming another person's number just by typing it.
+                "contactPhone": phone, "phone": None,
+                "permissions": [], "mustChangePassword": False, "signInProvider": "password",
+                "createdAt": SERVER_TIMESTAMP,
+            },
+        )
+        batch.set(
+            db().collection("customers").document(fb_user.uid),
+            {"uid": fb_user.uid, "phone": None, "addresses": [], "createdAt": SERVER_TIMESTAMP},
+        )
+        batch.commit()
+    except Exception:
+        auth.delete_user(fb_user.uid)  # never leave a half-created account behind
+        raise AppError(500, "registration_failed", "Could not create your account. Please try again.")
+
+    write_audit(
+        actor_uid=fb_user.uid, actor_role="customer", action="customer.registered", target_type="user",
+        target_id=fb_user.uid, after={"provider": "password"}, ip=ip,
+    )
+    return {"registered": True}
+
+
+class ChangePasswordBody(StrictModel):
+    newPassword: StrongPassword
+    confirmPassword: PasswordText
+
+
+RECENT_LOGIN_SECONDS = 600
+
+
+@router.post("/change-password")
+def change_password(body: ChangePasswordBody, request: Request, user: CurrentUser = Depends(get_current_user_allow_pending)):
+    """Change your own password. Required after an administrator gives you a temporary one.
+    Needs a sign-in within the last 10 minutes, and ends every session so you sign in again with the new password."""
+    if body.newPassword != body.confirmPassword:
+        raise AppError(422, "password_mismatch", "The two passwords do not match.")
+    if user.auth_time is None or time.time() - user.auth_time > RECENT_LOGIN_SECONDS:
+        raise AppError(401, "reauth_required", "For your security, please sign in again, then change your password.")
+
+    providers = {p.provider_id for p in auth.get_user(user.uid).provider_data}
+    if "password" not in providers:
+        raise AppError(409, "no_password_account", "This account signs in with Google, Apple or phone, not a password.")
+
+    auth.update_user(user.uid, password=body.newPassword)
+    db().collection("users").document(user.uid).update(
+        {"mustChangePassword": False, "passwordChangedAt": SERVER_TIMESTAMP}
+    )
+    auth.revoke_refresh_tokens(user.uid)
+    write_audit(
+        actor_uid=user.uid, actor_role=user.role, action="auth.password_changed", target_type="user",
+        target_id=user.uid, ip=client_ip(request),
+    )
+    return {"changed": True, "signInAgain": True}
+
+
 SOCIAL_PROVIDERS = {"google.com", "apple.com"}
 
 
@@ -189,13 +285,20 @@ def social_session(request: Request, creds: HTTPAuthorizationCredentials | None 
 
 
 @router.get("/me")
-def me(user: CurrentUser = Depends(get_current_user)):
+def me(user: CurrentUser = Depends(get_current_user_allow_pending)):
+    """Who am I, what may I do, and which dashboard is mine. The browser follows this answer; it never decides roles."""
     snap = db().collection("users").document(user.uid).get()
-    return serialize(snap.to_dict())
+    profile = serialize(snap.to_dict())
+    return {
+        **profile,
+        "permissions": profile.get("permissions") or [],
+        "mustChangePassword": bool(profile.get("mustChangePassword")),
+        "home": ROLE_HOME[user.role],
+    }
 
 
 @router.post("/revoke-sessions")
-def revoke_sessions(request: Request, user: CurrentUser = Depends(get_current_user)):
+def revoke_sessions(request: Request, user: CurrentUser = Depends(get_current_user_allow_pending)):
     """Sign the user out of every device."""
     auth.revoke_refresh_tokens(user.uid)
     write_audit(

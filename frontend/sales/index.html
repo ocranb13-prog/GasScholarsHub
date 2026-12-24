@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Sales Dashboard · Gas Scholars Hub</title>
+  <link rel="stylesheet" href="/shared/css/tokens.css" />
+  <link rel="stylesheet" href="/shared/css/glass.css" />
+  <link rel="stylesheet" href="https://cdn-uicons.flaticon.com/2.6.0/uicons-regular-rounded/css/uicons-regular-rounded.css" />
+</head>
+<body data-role="sales_staff">
+  <div class="page">
+    <header class="glass page-head">
+      <div class="brand"><img src="/shared/assets/logo.jpg" alt="" /><span>Sales Dashboard</span></div>
+      <div class="row">
+        <div class="profile-chip"><div class="avatar" id="avatar">…</div><div><b id="who">Loading…</b><small id="roleLabel"></small></div></div>
+        <button class="btn btn-sm" id="logoutBtn"><i class="fi fi-rr-sign-out-alt"></i> Sign out</button>
+      </div>
+    </header>
+
+    <section class="cards">
+      <div class="glass card"><h3><i class="fi fi-rr-user"></i> Your profile</h3><dl class="kv" id="profile"></dl></div>
+      <div class="glass card" id="roleCard"><h3>Loading…</h3></div>
+      <div class="glass card">
+        <h3><i class="fi fi-rr-document"></i> Orders and pickups</h3>
+        <p class="muted" style="margin:10px 0 0;font-size:.9rem">The live order queue and pickup code scanning are being released in the next phases. You only ever see your own station's work.</p>
+      </div>
+      <div class="glass card">
+        <h3><i class="fi fi-rr-lock"></i> Security</h3>
+        <div class="stack" style="margin-top:14px">
+          <a class="btn btn-block" href="/change-password.html" style="text-decoration:none">Change password</a>
+          <button class="btn btn-block" id="revokeBtn" type="button">Sign out of all devices</button>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script type="module" src="/shared/js/dashboard.js"></script>
+</body>
+</html>

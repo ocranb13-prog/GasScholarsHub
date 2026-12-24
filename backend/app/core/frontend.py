@@ -38,9 +38,10 @@ MEDIA_TYPES = {
 
 # Friendly URLs that map onto existing pages (no new pages are invented).
 CLEAN_URLS = {
-    "login": "login.html",                  # staff / partner sign-in
-    "register": "customer/login.html",      # customers: sign-in creates the account on first use
-    "customer/login": "customer/login.html",
+    "login": "login.html",                  # the ONE login page for every user
+    "signup": "signup.html",                # customer sign-up
+    "register": "signup.html",              # alias for sign-up
+    "customer/login": "customer/login.html",  # Google / Apple / phone-number options
 }
 
 # First path segments that belong to the API. Used only to decide whether a request is "static" for rate limiting.

@@ -17,12 +17,15 @@ export const firebaseConfig = {
   appId: "1:675670282044:web:1880c0462bd40f033dd839",
 };
 
-// Where each role lands after sign-in. Only dashboards listed in BUILT exist so far.
-export const ROLE_HOME = {
-  super_admin: "/admin/index.html",
-  station_admin: "/station/index.html",
-  sales_staff: "/sales/index.html",
-  delivery_operator: "/delivery/index.html",
-  customer: "/customer/index.html",
-};
-export const BUILT = new Set(["super_admin"]);
+// Accounts created by a Super Admin sign in with an email OR a username. Firebase only understands emails, so a
+// username maps to an internal address on a reserved ".invalid" domain (it can never receive mail, so a password-reset
+// email to it can never reach anyone). The backend uses the same constant (app/services/accounts.py).
+export const USERNAME_DOMAIN = "username.gsh.invalid";
+
+/** "ama@x.com" stays an email; anything else is treated as a username. */
+export function loginEmailFor(identifier) {
+  const value = String(identifier || "").trim().toLowerCase();
+  return value.includes("@") ? value : `${value}@${USERNAME_DOMAIN}`;
+}
+
+// Which dashboard each role opens is decided by the BACKEND (the "home" field returned by /auth/me), never here.

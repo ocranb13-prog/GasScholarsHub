@@ -3,31 +3,62 @@ import {
   signInWithEmailAndPassword,
   signInWithCustomToken,
   signInWithPopup,
+  sendPasswordResetEmail,
+  sendEmailVerification,
   GoogleAuthProvider,
   OAuthProvider,
   signOut,
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { auth } from "./firebase.js";
 import { api } from "./api.js";
-import { ROLE_HOME, BUILT } from "./config.js";
+import { loginEmailFor } from "./config.js";
 
-function authReady() {
+export function authReady() {
   return new Promise((resolve) => {
     const off = onAuthStateChanged(auth, (user) => { off(); resolve(user); });
   });
 }
 
-/** Ask the backend who we are. The backend, not the browser, decides the role. */
+/** Ask the backend who we are. The backend, not the browser, decides the role and the dashboard. */
 export const fetchMe = () => api("/auth/me");
 
-export async function staffLogin(email, password) {
-  await signInWithEmailAndPassword(auth, email, password);
+/** Plain-language messages. Never reveals whether the email/username or the password was the wrong part. */
+export function friendlyAuthError(e) {
+  const c = e?.code || "";
+  if (c === "auth/user-disabled") return "This account is not active. Please contact your administrator.";
+  if (c === "auth/too-many-requests") return "Too many attempts. Please wait a few minutes and try again.";
+  if (c === "auth/network-request-failed") return "Network problem. Check your connection and try again.";
+  if (c.startsWith("auth/")) return "Incorrect email/username or password.";
+  return e?.message || "Something went wrong. Please try again.";
+}
+
+/** ONE login for everyone: email or username + password. */
+export async function passwordLogin(identifier, password) {
+  await signInWithEmailAndPassword(auth, loginEmailFor(identifier), password);
   try {
     return await fetchMe();
   } catch (e) {
     await signOut(auth);
     throw e;
   }
+}
+export const staffLogin = passwordLogin; // older name, kept so nothing else breaks
+
+/** Public customer sign-up. The browser sends NO role: the backend always creates a customer. */
+export async function signUpCustomer({ fullName, email, phone, password, confirmPassword }) {
+  await api("/auth/register", {
+    method: "POST",
+    authed: false,
+    body: { fullName, email, phone, password, confirmPassword },
+  });
+  await signInWithEmailAndPassword(auth, loginEmailFor(email), password);
+  sendEmailVerification(auth.currentUser).catch(() => {}); // helpful, never blocks sign-up
+  return fetchMe();
+}
+
+export async function sendReset(email) {
+  // Firebase gives the same answer whether or not the address exists, so this cannot be used to probe for accounts.
+  await sendPasswordResetEmail(auth, String(email).trim().toLowerCase());
 }
 
 export const requestCustomerOtp = (phone) =>
@@ -87,12 +118,16 @@ export async function logout() {
   location.href = "/login.html";
 }
 
-/** Page guard. Redirects to login unless the signed-in backend-verified role is allowed. */
+/**
+ * Page guard. Signed in? Backend-verified role allowed? Temporary password already changed?
+ * Anything else goes back to the login page. (This is convenience only: the backend re-checks every request.)
+ */
 export async function requireRole(...roles) {
   const user = await authReady();
   if (!user) { location.replace("/login.html"); return new Promise(() => {}); }
   try {
     const me = await fetchMe();
+    if (me.mustChangePassword) { location.replace("/change-password.html"); return new Promise(() => {}); }
     if (!roles.includes(me.role)) { location.replace("/login.html?denied=1"); return new Promise(() => {}); }
     return me;
   } catch {
@@ -102,10 +137,8 @@ export async function requireRole(...roles) {
   }
 }
 
+/** Send the signed-in person to THEIR dashboard, exactly as the backend says. */
 export function goHome(me) {
-  if (!BUILT.has(me.role)) return false;
-  location.href = ROLE_HOME[me.role];
+  location.href = me.mustChangePassword ? "/change-password.html" : me.home;
   return true;
 }
-
-export { authReady };

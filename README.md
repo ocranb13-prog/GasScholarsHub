@@ -104,10 +104,12 @@ One Docker web service serves the website and the API (`render.yaml`, root `Dock
 Follow [docs/DEPLOY_RENDER.md](docs/DEPLOY_RENDER.md). Do not skip step 7 (verify the client IP for rate limiting).
 Firebase (Auth + Firestore) stays on Google: `cd firebase && firebase deploy --only firestore`.
 
-## 5. Login methods
+## 5. Accounts and login
 
-Customers: Google, Apple ("iCloud") or phone number. Staff, station teams, delivery operators and admins: email + password.
-Setup for Google and Apple: [docs/LOGIN_SETUP.md](docs/LOGIN_SETUP.md).
+- **Welcome screen:** Login and Sign Up only. **One login page** for everyone (email or username + password); the backend identifies the role and opens the right dashboard.
+- **Customers** sign up themselves (`/signup`) or use Google, Apple or phone (`/customer/login.html`). The role is always set to customer by the server.
+- **Super Admin** creates every other account (Administrator, Station Admin, Sales Staff, Delivery Partner) from the console: search, edit, activate, suspend, deactivate, reset password, assign permissions and stations. Temporary passwords must be changed at first login.
+- Full details, files changed, database changes and test results: [docs/UPDATE_REPORT_AUTH.md](docs/UPDATE_REPORT_AUTH.md). Google/Apple setup: [docs/LOGIN_SETUP.md](docs/LOGIN_SETUP.md).
 
 ## Phase 1 acceptance checklist
 

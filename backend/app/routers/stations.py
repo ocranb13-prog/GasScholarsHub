@@ -117,7 +117,8 @@ def register_station(body: StationRegister, request: Request):
             db().collection("users").document(fb_user.uid),
             {
                 "uid": fb_user.uid, "role": "station_admin", "status": "active", "name": body.ownerName,
-                "email": body.email, "phone": phone, "stationId": station_id, "createdAt": SERVER_TIMESTAMP,
+                "email": body.email, "username": None, "loginType": "email", "phone": phone, "stationId": station_id,
+                "permissions": [], "mustChangePassword": False, "createdAt": SERVER_TIMESTAMP,
             },
         )
         batch.commit()
@@ -305,7 +306,8 @@ def create_staff(station_id: str, body: StaffCreate, request: Request, user: Cur
         db().collection("users").document(fb.uid).set(
             {
                 "uid": fb.uid, "role": "sales_staff", "status": "active", "name": body.name, "email": body.email,
-                "phone": phone, "stationId": station_id, "createdAt": SERVER_TIMESTAMP, "createdBy": user.uid,
+                "username": None, "loginType": "email", "phone": phone, "stationId": station_id, "permissions": [],
+                "mustChangePassword": True, "createdAt": SERVER_TIMESTAMP, "createdBy": user.uid,
             }
         )
     except Exception:

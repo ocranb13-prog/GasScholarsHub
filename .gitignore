@@ -1,0 +1,16 @@
+.env
+*.env
+.env.*
+!.env.example
+*.pem
+*.key
+.venv/
+__pycache__/
+.pytest_cache/
+*.pyc
+node_modules/
+.firebase/
+*-service-account*.json
+serviceAccount*.json
+firebase-debug.log
+.DS_Store

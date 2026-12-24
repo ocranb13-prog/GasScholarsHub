@@ -11,15 +11,16 @@ from app.core.errors import AppError
 from app.core.firebase import SERVER_TIMESTAMP, db
 from app.core.http import client_ip, serialize
 from app.deps.auth import CurrentUser
-from app.deps.roles import require_role
+from app.deps.roles import require_permission, require_role
 from app.services import arkesel, paystack
 from app.services.crypto import decrypt
 from app.services.public_profile import sync_public_profile
 from app.services.audit import write_audit
 
 log = logging.getLogger("gsh.stations")
-super_admin = require_role("super_admin")
-router = APIRouter(prefix="/admin/stations", tags=["admin-stations"], dependencies=[Depends(super_admin)])
+stations_review = require_permission("stations.review")
+# Only Super Admin or Admin can reach these routes, and an Admin additionally needs the stations.review permission.
+router = APIRouter(prefix="/admin/stations", tags=["admin-stations"], dependencies=[Depends(require_role("super_admin", "admin"))])
 
 
 def _notify(phone: str | None, message: str) -> None:
@@ -44,7 +45,7 @@ def _get_station(station_id: str):
 def list_stations(
     status: Literal["pending", "approved", "rejected", "suspended"] | None = Query(default=None),
     limit: int = Query(default=100, ge=1, le=200),
-    _: CurrentUser = Depends(super_admin),
+    _: CurrentUser = Depends(stations_review),
 ):
     q = db().collection("stations")
     if status:
@@ -54,7 +55,7 @@ def list_stations(
 
 
 @router.get("/{station_id}")
-def station_detail(station_id: str, _: CurrentUser = Depends(super_admin)):
+def station_detail(station_id: str, _: CurrentUser = Depends(stations_review)):
     _, station = _get_station(station_id)
     payout = db().collection("stationPayouts").document(station_id).get()
     p = payout.to_dict() if payout.exists else {}
@@ -70,7 +71,7 @@ def station_detail(station_id: str, _: CurrentUser = Depends(super_admin)):
 
 
 @router.post("/{station_id}/approve")
-def approve_station(station_id: str, request: Request, actor: CurrentUser = Depends(super_admin)):
+def approve_station(station_id: str, request: Request, actor: CurrentUser = Depends(stations_review)):
     ref, station = _get_station(station_id)
     if station["status"] not in ("pending", "rejected"):
         raise AppError(409, "invalid_state", f"A {station['status']} station cannot be approved.")
@@ -114,7 +115,7 @@ class RejectBody(StrictModel):
 
 
 @router.post("/{station_id}/reject")
-def reject_station(station_id: str, body: RejectBody, request: Request, actor: CurrentUser = Depends(super_admin)):
+def reject_station(station_id: str, body: RejectBody, request: Request, actor: CurrentUser = Depends(stations_review)):
     ref, station = _get_station(station_id)
     if station["status"] != "pending":
         raise AppError(409, "invalid_state", "Only pending stations can be rejected.")
@@ -154,10 +155,10 @@ def _set_operating_status(station_id: str, new: str, request: Request, actor: Cu
 
 
 @router.post("/{station_id}/suspend")
-def suspend_station(station_id: str, request: Request, actor: CurrentUser = Depends(super_admin)):
+def suspend_station(station_id: str, request: Request, actor: CurrentUser = Depends(stations_review)):
     return _set_operating_status(station_id, "suspended", request, actor)
 
 
 @router.post("/{station_id}/reactivate")
-def reactivate_station(station_id: str, request: Request, actor: CurrentUser = Depends(super_admin)):
+def reactivate_station(station_id: str, request: Request, actor: CurrentUser = Depends(stations_review)):
     return _set_operating_status(station_id, "approved", request, actor)

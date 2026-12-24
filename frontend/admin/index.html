@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Super Admin · Gas Scholars Hub</title>
+  <title>Admin · Gas Scholars Hub</title>
   <link rel="stylesheet" href="/shared/css/tokens.css" />
   <link rel="stylesheet" href="/shared/css/glass.css" />
   <link rel="stylesheet" href="https://cdn-uicons.flaticon.com/2.6.0/uicons-regular-rounded/css/uicons-regular-rounded.css" />
@@ -13,8 +13,8 @@
     <nav class="glass sidebar" aria-label="Main">
       <div class="logo" role="img" aria-label="Gas Scholars Hub"></div>
       <button class="nav-btn active" data-view="overview" data-tip="Overview" aria-label="Overview"><i class="fi fi-rr-home"></i></button>
-      <button class="nav-btn" data-view="users" data-tip="Users" aria-label="Users"><i class="fi fi-rr-users"></i></button>
-      <button class="nav-btn" data-view="audit" data-tip="Audit logs" aria-label="Audit logs"><i class="fi fi-rr-document"></i></button>
+      <button class="nav-btn hidden" data-view="users" data-perm="users.view" data-tip="Users &amp; access" aria-label="Users and access"><i class="fi fi-rr-users"></i></button>
+      <button class="nav-btn hidden" data-view="audit" data-perm="audit.view" data-tip="Audit logs" aria-label="Audit logs"><i class="fi fi-rr-document"></i></button>
       <div class="spacer"></div>
       <button class="nav-btn" id="logoutBtn" data-tip="Sign out" aria-label="Sign out"><i class="fi fi-rr-sign-out-alt"></i></button>
     </nav>
@@ -32,39 +32,42 @@
       <section id="view-overview" class="stack">
         <div class="grid stats" id="stats"></div>
         <div class="glass card">
-          <h3>Platform status</h3>
-          <p class="muted" style="margin:8px 0 0;font-size:.9rem">
-            Phase 1 foundation is live: authentication, roles, audit logging and user management.
-            Station approvals, orders and payments arrive in the next phases.
-          </p>
+          <h3>Welcome</h3>
+          <p class="muted" id="welcomeText" style="margin:8px 0 0;font-size:.9rem"></p>
         </div>
       </section>
 
-      <!-- Users -->
+      <!-- Users & access -->
       <section id="view-users" class="stack hidden">
         <div class="glass card">
-          <div class="row between" style="flex-wrap:wrap">
-            <div class="row" style="flex-wrap:wrap">
+          <div class="toolbar">
+            <div class="group">
+              <input class="input" id="search" type="search" placeholder="Search name, email, username, phone…" style="width:260px" aria-label="Search accounts" />
               <select class="input" id="roleFilter" style="width:auto" aria-label="Filter by role">
                 <option value="">All roles</option>
                 <option value="super_admin">Super Admin</option>
+                <option value="admin">Administrator</option>
                 <option value="station_admin">Station Admin</option>
                 <option value="sales_staff">Sales Staff</option>
-                <option value="delivery_operator">Delivery Operator</option>
+                <option value="delivery_operator">Delivery Partner</option>
                 <option value="customer">Customer</option>
               </select>
               <select class="input" id="statusFilter" style="width:auto" aria-label="Filter by status">
                 <option value="">Any status</option>
                 <option value="active">Active</option>
                 <option value="suspended">Suspended</option>
+                <option value="deactivated">Deactivated</option>
               </select>
             </div>
-            <button class="btn btn-primary" id="newAdminBtn"><i class="fi fi-rr-plus"></i> New super admin</button>
+            <div class="group hidden" id="superActions">
+              <button class="btn" id="newSuperBtn"><i class="fi fi-rr-shield-check"></i> New Super Admin</button>
+              <button class="btn btn-primary" id="newAccountBtn"><i class="fi fi-rr-plus"></i> Create account</button>
+            </div>
           </div>
         </div>
         <div class="glass card table-wrap">
           <table>
-            <thead><tr><th>User</th><th>Role</th><th>Contact</th><th>Status</th><th>Joined</th><th></th></tr></thead>
+            <thead><tr><th>User</th><th>Role</th><th>Assigned to</th><th>Status</th><th>Joined</th><th></th></tr></thead>
             <tbody id="usersBody"><tr><td colspan="6" class="empty">Loading…</td></tr></tbody>
           </table>
         </div>
@@ -74,7 +77,7 @@
       <section id="view-audit" class="stack hidden">
         <div class="glass card table-wrap">
           <table>
-            <thead><tr><th>When</th><th>Action</th><th>Actor</th><th>Target</th><th>IP</th></tr></thead>
+            <thead><tr><th>When</th><th>Action</th><th>By</th><th>Target</th><th>IP</th></tr></thead>
             <tbody id="auditBody"><tr><td colspan="5" class="empty">Loading…</td></tr></tbody>
           </table>
         </div>
@@ -82,20 +85,113 @@
     </div>
   </div>
 
-  <dialog id="adminDialog">
-    <form id="adminForm" class="stack" novalidate>
-      <h3>New super admin</h3>
-      <p class="muted" style="margin:0;font-size:.85rem">Full platform access. Use a Scholars Hub email only.</p>
-      <div class="field"><label for="aName">Full name</label><input class="input" id="aName" required /></div>
-      <div class="field"><label for="aEmail">Email</label><input class="input" id="aEmail" type="email" required /></div>
-      <div class="field"><label for="aPhone">Phone (optional)</label><input class="input" id="aPhone" type="tel" /></div>
-      <div class="field"><label for="aPass">Temporary password (min 12 characters)</label><input class="input" id="aPass" type="password" autocomplete="new-password" required /></div>
-      <div class="form-error" id="aError" role="alert"></div>
+  <!-- Create account -->
+  <dialog id="createDialog" class="wide">
+    <form id="createForm" class="stack" novalidate>
+      <h3>Create account</h3>
+      <p class="muted" style="margin:0;font-size:.85rem">The person must change the temporary password the first time they log in.</p>
+      <div class="field">
+        <label for="cRole">Role</label>
+        <select class="input" id="cRole">
+          <option value="admin">Administrator</option>
+          <option value="station_admin">Station Admin</option>
+          <option value="sales_staff">Sales Staff</option>
+          <option value="delivery_operator">Delivery Partner</option>
+        </select>
+      </div>
+      <div class="field"><label for="cName">Full name</label><input class="input" id="cName" maxlength="100" /></div>
+      <div class="field">
+        <label>They will log in with</label>
+        <div class="seg">
+          <label><input type="radio" name="cLoginType" value="email" checked /> Email address</label>
+          <label><input type="radio" name="cLoginType" value="username" /> Username</label>
+        </div>
+      </div>
+      <div class="field"><label for="cIdentifier" id="cIdentifierLabel">Email address</label><input class="input" id="cIdentifier" autocapitalize="none" spellcheck="false" /></div>
+      <div class="field"><label for="cPhone">Phone number <span class="hint" id="cPhoneHint">(optional)</span></label><input class="input" id="cPhone" type="tel" placeholder="024 412 3456" /></div>
+      <div class="field hidden" id="cStationWrap"><label for="cStationId">Station ID</label><input class="input" id="cStationId" /><span class="hint">The ID of an existing station.</span></div>
+      <div class="field hidden" id="cStationsWrap"><label for="cStationIds">Linked station IDs (optional)</label><input class="input" id="cStationIds" /><span class="hint">Separate several IDs with commas.</span></div>
+      <div class="field hidden" id="cPermsWrap"><label>Permissions</label><div class="check-grid" id="cPerms"></div></div>
+      <div class="field">
+        <label for="cPassword">Temporary password</label>
+        <div class="pw-wrap"><input class="input" id="cPassword" type="text" autocomplete="off" /><button class="pw-toggle" id="cGenerate" type="button" aria-label="Generate a secure password" title="Generate"><i class="fi fi-rr-refresh"></i></button></div>
+        <span class="hint">Use the button to generate a strong one. At least 12 characters, letters and numbers.</span>
+      </div>
+      <div class="form-error" id="cError" role="alert"></div>
       <div class="row" style="justify-content:flex-end">
-        <button class="btn" type="button" id="aCancel">Cancel</button>
-        <button class="btn btn-primary" type="submit" id="aSubmit">Create</button>
+        <button class="btn" type="button" data-close="createDialog">Cancel</button>
+        <button class="btn btn-primary" type="submit" id="cSubmit">Create account</button>
       </div>
     </form>
+  </dialog>
+
+  <!-- Edit account -->
+  <dialog id="editDialog" class="wide">
+    <form id="editForm" class="stack" novalidate>
+      <h3>Edit account</h3>
+      <p class="muted" style="margin:0;font-size:.85rem" id="eWho"></p>
+      <div class="field"><label for="eName">Full name</label><input class="input" id="eName" maxlength="100" /></div>
+      <div class="field"><label for="ePhone">Phone number</label><input class="input" id="ePhone" type="tel" /></div>
+      <div class="field hidden" id="eStationWrap"><label for="eStationId">Station ID</label><input class="input" id="eStationId" /></div>
+      <div class="field hidden" id="eStationsWrap"><label for="eStationIds">Linked station IDs</label><input class="input" id="eStationIds" /><span class="hint">Separate several IDs with commas.</span></div>
+      <div class="field hidden" id="ePermsWrap"><label>Permissions</label><div class="check-grid" id="ePerms"></div></div>
+      <div class="form-error" id="eError" role="alert"></div>
+      <div class="row" style="justify-content:flex-end">
+        <button class="btn" type="button" data-close="editDialog">Cancel</button>
+        <button class="btn btn-primary" type="submit" id="eSubmit">Save changes</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Reset password -->
+  <dialog id="resetDialog" class="wide">
+    <form id="resetForm" class="stack" novalidate>
+      <h3>Reset password</h3>
+      <p class="muted" style="margin:0;font-size:.85rem" id="rWho"></p>
+      <div class="field">
+        <label for="rPassword">New temporary password</label>
+        <div class="pw-wrap"><input class="input" id="rPassword" type="text" autocomplete="off" /><button class="pw-toggle" id="rGenerate" type="button" aria-label="Generate a secure password" title="Generate"><i class="fi fi-rr-refresh"></i></button></div>
+        <span class="hint">They will be signed out everywhere and must choose their own password at next login.</span>
+      </div>
+      <div class="form-error" id="rError" role="alert"></div>
+      <div class="row" style="justify-content:flex-end">
+        <button class="btn" type="button" data-close="resetDialog">Cancel</button>
+        <button class="btn btn-primary" type="submit" id="rSubmit">Reset password</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- New Super Admin -->
+  <dialog id="superDialog" class="wide">
+    <form id="superForm" class="stack" novalidate>
+      <h3>New Super Admin</h3>
+      <p class="muted" style="margin:0;font-size:.85rem">Full platform access. Use a Scholars Hub email only.</p>
+      <div class="field"><label for="sName">Full name</label><input class="input" id="sName" /></div>
+      <div class="field"><label for="sEmail">Email</label><input class="input" id="sEmail" type="email" /></div>
+      <div class="field"><label for="sPhone">Phone (optional)</label><input class="input" id="sPhone" type="tel" /></div>
+      <div class="field">
+        <label for="sPassword">Temporary password</label>
+        <div class="pw-wrap"><input class="input" id="sPassword" type="text" autocomplete="off" /><button class="pw-toggle" id="sGenerate" type="button" aria-label="Generate a secure password" title="Generate"><i class="fi fi-rr-refresh"></i></button></div>
+      </div>
+      <div class="form-error" id="sError" role="alert"></div>
+      <div class="row" style="justify-content:flex-end">
+        <button class="btn" type="button" data-close="superDialog">Cancel</button>
+        <button class="btn btn-primary" type="submit" id="sSubmit">Create</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Credentials shown once -->
+  <dialog id="credsDialog" class="wide">
+    <div class="stack">
+      <h3 id="credsTitle">Account ready</h3>
+      <div class="notice">Share these details securely (not by public chat or email). The password is shown <b>only now</b> and is never stored in readable form.</div>
+      <div class="creds" id="credsBox"></div>
+      <div class="row" style="justify-content:flex-end">
+        <button class="btn" type="button" id="copyCreds"><i class="fi fi-rr-copy"></i> Copy</button>
+        <button class="btn btn-primary" type="button" data-close="credsDialog">Done</button>
+      </div>
+    </div>
   </dialog>
 
   <script type="module" src="/admin/admin.js"></script>

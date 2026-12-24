@@ -8,12 +8,15 @@ from app.core.errors import AppError
 from app.core.firebase import SERVER_TIMESTAMP, db
 from app.core.http import client_ip, serialize
 from app.deps.auth import CurrentUser
-from app.deps.roles import require_role
+from app.deps.roles import require_permission, require_role
 from app.services.audit import write_audit
 from app.services.platform import DEFAULTS, get_platform_settings
 
 super_admin = require_role("super_admin")
-router = APIRouter(prefix="/admin", tags=["admin-catalogue"], dependencies=[Depends(super_admin)])
+catalogue_manage = require_permission("catalogue.manage")
+# Only Super Admin or Admin can reach these routes; products and zones then need the catalogue.manage permission,
+# and commission settings stay Super Admin only.
+router = APIRouter(prefix="/admin", tags=["admin-catalogue"], dependencies=[Depends(require_role("super_admin", "admin"))])
 
 
 # ---------------- products ----------------
@@ -41,13 +44,13 @@ class ProductPatch(StrictModel):
 
 
 @router.get("/products")
-def list_products(_: CurrentUser = Depends(super_admin)):
+def list_products(_: CurrentUser = Depends(catalogue_manage)):
     items = [{"id": d.id, **serialize(d.to_dict())} for d in db().collection("products").stream()]
     return {"products": sorted(items, key=lambda p: (p["cylinderKg"], p["type"], p["brand"]))}
 
 
 @router.post("/products", status_code=201)
-def create_product(body: ProductBody, request: Request, actor: CurrentUser = Depends(super_admin)):
+def create_product(body: ProductBody, request: Request, actor: CurrentUser = Depends(catalogue_manage)):
     data = body.model_dump()
     # An exchange always requires the customer to hand over an empty cylinder.
     data["requiresEmptyReturn"] = body.type == "exchange"
@@ -62,7 +65,7 @@ def create_product(body: ProductBody, request: Request, actor: CurrentUser = Dep
 
 
 @router.patch("/products/{product_id}")
-def update_product(product_id: str, body: ProductPatch, request: Request, actor: CurrentUser = Depends(super_admin)):
+def update_product(product_id: str, body: ProductPatch, request: Request, actor: CurrentUser = Depends(catalogue_manage)):
     ref = db().collection("products").document(product_id)
     snap = ref.get()
     if not snap.exists:
@@ -97,13 +100,13 @@ class ZonePatch(StrictModel):
 
 
 @router.get("/zones")
-def list_zones(_: CurrentUser = Depends(super_admin)):
+def list_zones(_: CurrentUser = Depends(catalogue_manage)):
     items = [{"id": d.id, **serialize(d.to_dict())} for d in db().collection("zones").stream()]
     return {"zones": sorted(items, key=lambda z: (z.get("region", ""), z.get("name", "")))}
 
 
 @router.post("/zones", status_code=201)
-def create_zone(body: ZoneBody, request: Request, actor: CurrentUser = Depends(super_admin)):
+def create_zone(body: ZoneBody, request: Request, actor: CurrentUser = Depends(catalogue_manage)):
     ref = db().collection("zones").document()
     ref.set({**body.model_dump(), "createdAt": SERVER_TIMESTAMP})
     write_audit(
@@ -114,7 +117,7 @@ def create_zone(body: ZoneBody, request: Request, actor: CurrentUser = Depends(s
 
 
 @router.patch("/zones/{zone_id}")
-def update_zone(zone_id: str, body: ZonePatch, request: Request, actor: CurrentUser = Depends(super_admin)):
+def update_zone(zone_id: str, body: ZonePatch, request: Request, actor: CurrentUser = Depends(catalogue_manage)):
     ref = db().collection("zones").document(zone_id)
     snap = ref.get()
     if not snap.exists:

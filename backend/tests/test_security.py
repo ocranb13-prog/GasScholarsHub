@@ -22,6 +22,7 @@ PUBLIC_ENDPOINTS = {
     ("GET", "/health"),
     ("POST", "/auth/customer/otp/request"),
     ("POST", "/auth/customer/otp/verify"),
+    ("POST", "/auth/register"),  # public customer sign-up (role is always set to customer server-side)
     ("POST", "/stations/register"),
     ("GET", "/public/banks"),
     ("GET", "/public/zones"),
