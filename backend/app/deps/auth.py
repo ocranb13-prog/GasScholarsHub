@@ -50,29 +50,54 @@ def decode_token(creds: HTTPAuthorizationCredentials | None) -> dict:
         raise AppError(401, "invalid_token", "Your session is invalid or has expired.")
 
 
-def _load_user(creds: HTTPAuthorizationCredentials | None, allow_pending_password: bool) -> CurrentUser:
-    """Verify the Firebase ID token (including revocation), then confirm the role claim matches the
-    server-side user record, the account is active, and (unless allowed) no password change is pending."""
+def _load_user(
+    creds: HTTPAuthorizationCredentials | None,
+    allow_pending_password: bool
+) -> CurrentUser:
+    """Verify Firebase token and load the user's authorized Firestore profile."""
+
     decoded = decode_token(creds)
-
     uid = decoded["uid"]
-    role = decoded.get("role")
-    if role not in ROLES:
-        raise AppError(403, "no_role", "This account has no access to the platform.")
 
+    # Retrieve the user's profile from Firestore
     snap = db().collection("users").document(uid).get()
+
     if not snap.exists:
-        raise AppError(403, "no_profile", "This account has no profile.")
-    profile = snap.to_dict()
+        raise AppError(
+            403,
+            "no_profile",
+            "This account has no profile."
+        )
 
+    profile = snap.to_dict() or {}
+
+    # Get role from the trusted Firestore record
+    role = profile.get("role")
+
+    if role not in ROLES:
+        raise AppError(
+            403,
+            "no_role",
+            "This account has no access to the platform."
+        )
+
+    # Confirm account is active
     if profile.get("status") != "active":
-        raise AppError(403, "account_inactive", "This account is not active. Contact your administrator.")
-    if profile.get("role") != role:
-        raise AppError(403, "role_mismatch", "Your access level has changed. Please sign in again.")
+        raise AppError(
+            403,
+            "account_inactive",
+            "This account is not active. Contact your administrator."
+        )
 
+    # Check password-change requirement
     must_change = bool(profile.get("mustChangePassword"))
+
     if must_change and not allow_pending_password:
-        raise AppError(403, "password_change_required", "You must change your temporary password before continuing.")
+        raise AppError(
+            403,
+            "password_change_required",
+            "You must change your temporary password before continuing."
+        )
 
     return CurrentUser(
         uid=uid,
