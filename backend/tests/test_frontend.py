@@ -251,7 +251,7 @@ def test_there_is_one_universal_login_page_with_every_requested_control():
     assert 'id="identifier"' in html and 'id="password"' in html and 'type="password"' in html
     assert 'id="togglePw"' in html                                   # show / hide password
     assert 'href="/forgot-password"' in html                         # forgot password
-    assert ">Login</button>" in html
+    assert re.search(r'<button[^>]*id="submit"[^>]*>\s*Login', html), "the main button must still say Login"
     for word in ("select your role", "i am a", "customer login", "staff login", "admin login"):
         assert word not in visible_text(html).lower(), "no role-selection on the login page"
     js = client.get("/login.js").text
@@ -276,3 +276,65 @@ def test_pages_never_decide_the_role_the_backend_does():
     config = client.get("/shared/js/config.js").text
     auth_js = client.get("/shared/js/auth.js").text
     assert "ROLE_HOME" not in config and "me.home" in auth_js
+
+
+# ---------------------------------------------------------------- the green login redesign
+
+def test_login_page_uses_the_green_split_layout_with_all_original_controls():
+    html = client.get("/login").text
+    # new design hooks
+    for hook in ("auth-shell", "auth-hero", "auth-panel", "btn-go", "go-arrow", "social-row", "hero-art"):
+        assert hook in html, hook
+    assert "/shared/css/auth-green.css" in html and "/shared/assets/login-hero.svg" in html
+    assert "Gas Scholars Hub" in html and "Your Gas." in html and "Your Doorstep." in html
+    # the controls the existing script (and earlier tests) depend on are all still there
+    for element_id in ("form", "identifier", "password", "togglePw", "error", "submit"):
+        assert f'id="{element_id}"' in html, element_id
+    assert 'href="/forgot-password"' in html and 'href="/signup"' in html
+    # icons in the fields, social options (Google, Apple, phone) like the reference design
+    assert "fi-rr-user" in html and "fi-rr-lock" in html and "fi-rr-arrow-right" in html
+    assert 'id="googleBtn"' in html and 'id="appleBtn"' in html and 'href="/customer/login.html"' in html
+    # accessibility: every icon-only control has a name, and the fields have real labels
+    assert html.count("aria-label=") >= 4
+    assert re.search(r'<label class="sr-only" for="identifier">Email address or username</label>', html)
+    assert re.search(r'<label class="sr-only" for="password">Password</label>', html)
+
+
+def test_login_page_is_white_and_green_not_the_dark_glass_theme():
+    css = client.get("/shared/css/auth-green.css").text
+    assert "#1e9b3c" in css.lower()                       # the logo green
+    assert "#fff" in css.lower()                          # white surfaces
+    assert "@media (max-width: 860px)" in css             # phone layout
+    assert "clip-path" in css                             # the diagonal cut
+    assert "prefers-reduced-motion" in css                # motion can be switched off
+    assert "glass.css" not in client.get("/login").text   # the dark theme is not used here
+
+
+def test_login_hero_illustration_is_valid_and_served():
+    import xml.etree.ElementTree as ET
+    res = client.get("/shared/assets/login-hero.svg")
+    assert res.status_code == 200 and res.headers["content-type"].startswith("image/svg+xml")
+    root = ET.fromstring(res.text)
+    assert root.tag.endswith("svg") and root.attrib["viewBox"] == "0 0 640 820"
+    assert "<script" not in res.text.lower() and "onload" not in res.text.lower()
+
+
+def test_login_script_keeps_the_original_behaviour_and_adds_social_buttons():
+    js = client.get("/login.js").text
+    # original behaviour, unchanged
+    for needle in ("passwordLogin(identifier, password)", "goHome(", "friendlyAuthError", "attachPasswordToggle",
+                   'params.get("denied")', 'params.get("expired")', 'params.get("changed")', 'params.get("signedout")'):
+        assert needle in js, needle
+    # new: Google and Apple reuse the existing socialLogin
+    assert "socialLogin" in js and "googleBtn" in js and "appleBtn" in js
+    # the browser still never sends or chooses a role: no request bodies, no role field, no role-based redirect
+    assert "api(" not in js and 'role:' not in js and '"role"' not in js and "me.role" not in js and ".role" not in js
+
+
+def test_login_page_still_has_no_inline_code_and_keeps_the_strict_policy():
+    html = client.get("/login").text
+    assert not re.findall(r"<script(?![^>]*\bsrc=)", html)
+    assert not re.findall(r"\son(click|load|error|submit|change|input)\s*=", html)
+    assert "javascript:" not in html
+    csp = client.get("/login").headers["content-security-policy"]
+    assert "img-src 'self' data:" in csp and "script-src 'self'" in csp

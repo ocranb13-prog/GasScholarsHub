@@ -3,40 +3,83 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#1e9b3c" />
   <title>Login · Gas Scholars Hub</title>
-  <link rel="stylesheet" href="/shared/css/tokens.css" />
-  <link rel="stylesheet" href="/shared/css/glass.css" />
+  <link rel="stylesheet" href="/shared/css/auth-green.css" />
   <link rel="stylesheet" href="https://cdn-uicons.flaticon.com/2.6.0/uicons-regular-rounded/css/uicons-regular-rounded.css" />
 </head>
-<body>
-  <main class="auth-wrap">
-    <section class="glass auth-card">
-      <img class="auth-logo" src="/shared/assets/logo.jpg" alt="Gas Scholars Hub" />
-      <h1>Login</h1>
-      <p class="sub muted">Welcome back. Enter your details to continue.</p>
+<body class="auth-page">
+  <main class="auth-stage">
+    <div class="auth-shell">
 
-      <form id="form" class="stack" novalidate>
-        <div class="field">
-          <label for="identifier">Email address or username</label>
-          <input class="input" id="identifier" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" required />
+      <!-- Hero (left on computers, banner on phones) -->
+      <section class="auth-hero">
+        <img class="hero-art" src="/shared/assets/login-hero.svg" alt="" />
+        <div class="hero-mark">
+          <span class="mark">
+            <svg viewBox="-60 -80 120 160" aria-hidden="true"><path d="M0 -74 C24 -44 50 -20 50 14 C50 46 28 70 0 70 C-28 70 -50 46 -50 14 C-50 -8 -36 -26 -22 -44 C-15 -26 -8 -22 0 -74 Z" fill="#1e9b3c"/><path d="M0 -8 C13 8 24 20 24 36 C24 52 13 62 0 62 C-13 62 -24 52 -24 36 C-24 22 -13 8 0 -8 Z" fill="#c9f5d8"/></svg>
+          </span>
+          Gas Scholars Hub
         </div>
-        <div class="field">
-          <label for="password">Password</label>
-          <div class="pw-wrap">
-            <input class="input" id="password" type="password" autocomplete="current-password" required />
-            <button class="pw-toggle" id="togglePw"></button>
+        <div class="hero-copy">
+          <h2>Your Gas.<br />Your Doorstep.<br />Your Convenience.</h2>
+          <p>Log in to order cooking gas, track your orders and manage your account.</p>
+        </div>
+        <div class="hero-dots" aria-hidden="true"><span class="on"></span><span></span><span></span></div>
+      </section>
+
+      <!-- Form -->
+      <section class="auth-panel">
+        <div class="panel-inner">
+          <img class="panel-logo" src="/shared/assets/logo.jpg" alt="Gas Scholars Hub" />
+          <h1>Login</h1>
+          <p class="lead">Welcome back. Enter your details to continue.</p>
+
+          <form id="form" class="auth-form" novalidate>
+            <div class="input-wrap">
+              <label class="sr-only" for="identifier">Email address or username</label>
+              <span class="lead-icon"><i class="fi fi-rr-user" aria-hidden="true"></i></span>
+              <input id="identifier" type="text" placeholder="Email address or username" autocomplete="username" autocapitalize="none" spellcheck="false" required />
+            </div>
+
+            <div class="input-wrap">
+              <label class="sr-only" for="password">Password</label>
+              <span class="lead-icon"><i class="fi fi-rr-lock" aria-hidden="true"></i></span>
+              <input id="password" type="password" placeholder="Password" autocomplete="current-password" required />
+              <button class="pw-toggle" id="togglePw"></button>
+            </div>
+
+            <div class="link-row">
+              <a href="/forgot-password">Forgot password?</a>
+              <a href="/signup">Create an account</a>
+            </div>
+
+            <div class="form-error" id="error" role="alert"></div>
+            <button class="btn-go" id="submit" type="submit">Login<span class="go-arrow" aria-hidden="true"><i class="fi fi-rr-arrow-right"></i></span></button>
+          </form>
+
+          <div class="or-row" role="separator" aria-label="or continue with">
+            <span class="line"></span>
+            <span class="dots" aria-hidden="true"><i></i><i class="on"></i><i></i></span>
+            <span class="line"></span>
           </div>
-        </div>
-        <div class="link-row">
-          <a href="/forgot-password">Forgot password?</a>
-          <a href="/signup">Create an account</a>
-        </div>
-        <div class="form-error" id="error" role="alert"></div>
-        <button class="btn btn-primary btn-block" id="submit" type="submit">Login</button>
-      </form>
 
-      <p class="tagline"><a href="/customer/login.html">Prefer Google, Apple or a phone number?</a></p>
-    </section>
+          <div class="social-row">
+            <button class="social-btn" id="googleBtn" type="button" aria-label="Continue with Google" title="Continue with Google">
+              <svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.611 20.083H42V20H24v8h11.303c-1.649 4.657-6.08 8-11.303 8-6.627 0-12-5.373-12-12s5.373-12 12-12c3.059 0 5.842 1.154 7.961 3.039l5.657-5.657C34.046 6.053 29.268 4 24 4 12.955 4 4 12.955 4 24s8.955 20 20 20 20-8.955 20-20c0-1.341-.138-2.65-.389-3.917z"/><path fill="#FF3D00" d="M6.306 14.691l6.571 4.819C14.655 15.108 18.961 12 24 12c3.059 0 5.842 1.154 7.961 3.039l5.657-5.657C34.046 6.053 29.268 4 24 4 16.318 4 9.656 8.337 6.306 14.691z"/><path fill="#4CAF50" d="M24 44c5.166 0 9.86-1.977 13.409-5.192l-6.19-5.238C29.211 35.091 26.715 36 24 36c-5.202 0-9.619-3.317-11.283-7.946l-6.522 5.025C9.505 39.556 16.227 44 24 44z"/><path fill="#1976D2" d="M43.611 20.083H42V20H24v8h11.303c-.792 2.237-2.231 4.166-4.087 5.571l.003-.002 6.19 5.238C36.971 39.205 44 34 44 24c0-1.341-.138-2.65-.389-3.917z"/></svg>
+            </button>
+            <button class="social-btn" id="appleBtn" type="button" aria-label="Continue with Apple" title="Continue with Apple">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#111111" d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></svg>
+            </button>
+            <a class="social-btn" href="/customer/login.html" aria-label="Continue with your phone number" title="Continue with your phone number">
+              <i class="fi fi-rr-smartphone" aria-hidden="true"></i>
+            </a>
+          </div>
+          <p class="social-hint">Or continue with Google, Apple or your phone number</p>
+        </div>
+      </section>
+
+    </div>
   </main>
   <script type="module" src="/login.js"></script>
 </body>

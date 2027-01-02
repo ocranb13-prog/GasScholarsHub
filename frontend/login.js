@@ -1,4 +1,4 @@
-import { passwordLogin, goHome, friendlyAuthError } from "/shared/js/auth.js";
+import { passwordLogin, socialLogin, goHome, friendlyAuthError } from "/shared/js/auth.js";
 import { withLoading, attachPasswordToggle } from "/shared/js/ui.js";
 
 const $ = (id) => document.getElementById(id);
@@ -39,3 +39,19 @@ $("form").addEventListener("submit", async (ev) => {
     }
   });
 });
+
+// Google and Apple use the same sign-in code as before (shared/js/auth.js). They are for customers:
+// the backend refuses to turn a staff email into a customer account, and decides the role itself.
+for (const [id, kind] of [["googleBtn", "google"], ["appleBtn", "apple"]]) {
+  $(id).addEventListener("click", async (ev) => {
+    errorBox.className = "form-error";
+    errorBox.textContent = "";
+    await withLoading(ev.currentTarget, async () => {
+      try {
+        goHome(await socialLogin(kind));
+      } catch (e) {
+        errorBox.textContent = e.message || "Could not sign in. Please try again.";
+      }
+    });
+  });
+}
