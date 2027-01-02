@@ -1,0 +1,184 @@
+/* Gas Scholars Hub - Homepage layout */
+
+body.homepage-page {
+  min-height: 100vh;
+}
+
+.homepage-page .auth-stage {
+  min-height: 100vh;
+  padding: 30px;
+  display: grid;
+  place-items: center;
+}
+
+.homepage-page .auth-shell {
+  width: min(1080px, 100%);
+  min-height: 650px;
+  display: grid;
+  grid-template-columns: 58% 42%;
+  position: relative;
+  overflow: hidden;
+  background: #fff;
+  border-radius: 28px;
+}
+
+.homepage-page .auth-hero {
+  position: relative;
+  inset: auto;
+  width: 100%;
+  min-height: 650px;
+  padding: 40px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  clip-path: none;
+  background: #166534;
+}
+
+.homepage-page .hero-art {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.homepage-page .hero-copy {
+  display: block;
+  max-width: 380px;
+}
+
+.homepage-page .hero-copy h2 {
+  font-size: clamp(28px, 3vw, 42px);
+  line-height: 1.2;
+}
+
+.homepage-page .hero-copy p {
+  font-size: 16px;
+}
+
+.homepage-page .auth-panel {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+  padding: 45px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+}
+
+.homepage-page .panel-inner {
+  width: 100%;
+  max-width: 380px;
+  margin: auto;
+  text-align: center;
+}
+
+.homepage-page .panel-logo {
+  width: 110px;
+  max-width: 100%;
+  height: auto;
+  margin: 0 auto 24px;
+  display: block;
+}
+
+.homepage-page .auth-panel h1 {
+  font-size: 30px;
+  margin-bottom: 12px;
+}
+
+.homepage-page .lead {
+  line-height: 1.6;
+  margin-bottom: 25px;
+}
+
+.homepage-page .home-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-top: 28px;
+}
+
+.homepage-page .home-actions a {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 54px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  text-decoration: none;
+  font-weight: 700;
+}
+
+.homepage-page .home-login {
+  background: #1e9b3c;
+  color: #fff;
+}
+
+.homepage-page .home-signup {
+  border: 1px solid #1e9b3c;
+  color: #166534;
+  background: #fff;
+}
+
+.homepage-page .home-footer {
+  margin-top: 35px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  text-align: center;
+  line-height: 1.5;
+}
+
+.homepage-page .home-footer p {
+  margin: 0;
+}
+
+/* Mobile layout */
+@media (max-width: 860px) {
+  .homepage-page .auth-stage {
+    padding: 12px;
+    display: block;
+  }
+
+  .homepage-page .auth-shell {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  .homepage-page .auth-hero {
+    min-height: 280px;
+    height: 280px;
+    padding: 25px;
+    clip-path: none;
+  }
+
+  .homepage-page .hero-copy {
+    display: block;
+  }
+
+  .homepage-page .hero-copy h2 {
+    font-size: 27px;
+  }
+
+  .homepage-page .hero-dots {
+    display: none;
+  }
+
+  .homepage-page .auth-panel {
+    width: 100%;
+    padding: 30px 24px;
+    margin: 0;
+  }
+
+  .homepage-page .panel-logo {
+    width: 100px;
+  }
+}
+
+@media (max-width: 380px) {
+  .homepage-page .auth-panel {
+    padding: 25px 16px;
+  }
+}
