@@ -3,24 +3,67 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#1e9b3c" />
   <title>Gas Scholars Hub</title>
-  <link rel="stylesheet" href="/shared/css/tokens.css" />
-  <link rel="stylesheet" href="/shared/css/glass.css" />
+  <link rel="stylesheet" href="/shared/css/auth-green.css" />
   <link rel="stylesheet" href="https://cdn-uicons.flaticon.com/2.6.0/uicons-regular-rounded/css/uicons-regular-rounded.css" />
 </head>
-<body>
-  <main class="auth-wrap">
-    <section class="glass auth-card">
-      <img class="auth-logo" src="/shared/assets/logo.jpg" alt="Gas Scholars Hub" />
-      <h1>Welcome to Gas Scholars Hub</h1>
-      <p class="sub muted">Your Gas. Your Doorstep. Your Convenience.</p>
-      <div class="big-actions">
-        <a class="btn btn-primary btn-block" href="/login" style="text-decoration:none"><i class="fi fi-rr-sign-in-alt"></i> Login</a>
-        <a class="btn btn-block" href="/signup" style="text-decoration:none"><i class="fi fi-rr-user-add"></i> Sign Up</a>
+<body class="auth-page">
+  <main class="auth-stage">
+    <div class="auth-shell">
+      <div class="hero-mark">
+        <span class="mark">
+          <svg viewBox="-60 -80 120 160" aria-hidden="true">
+            <path d="M0 -74 C24 -44 50 -20 50 14 C50 46 28 70 0 70 C-28 70 -50 46 -50 14 C-50 -8 -36 -26 -22 -44 C-15 -26 -8 -22 0 -74 Z" fill="#1e9b3c"/>
+            <path d="M0 -8 C13 8 24 20 24 36 C24 52 13 62 0 62 C-13 62 -24 52 -24 36 C-24 22 -13 8 0 -8 Z" fill="#c9f5d8"/>
+          </svg>
+        </span>
+        Gas Scholars Hub
       </div>
+      
+      <div class="hero-copy">
+        <h2>Your Gas.<br />Your Doorstep.<br />Your Convenience.</h2>
+        <p>Convenience powered by technology. Delivery guided by safety.</p>
+      </div>
+      
+      <div class="hero-dots" aria-hidden="true">
+        <span class="on"></span>
+        <span></span>
+        <span></span>
+      </div>  
+      <img class="panel-logo" src="/shared/assets/logo.jpg" alt="Gas Scholars Hub" />
+
+      <h1>Welcome to GSH</h1>
+    
+      <p class="lead">
+        Your trusted platform for convenient cooking gas ordering and delivery.
+      </p>
+    
+      <div style="display:flex; flex-direction:column; gap:16px; margin-top:35px;">
+    
+        <a class="btn-go"
+           href="/login.html"
+           style="text-decoration:none; text-align:center;">
+          Login
+          <span class="go-arrow">
+            <i class="fi fi-rr-arrow-right"></i>
+          </span>
+        </a>
+    
+        <a href="/signup"
+           style="display:block; text-align:center; padding:15px; border:1px solid #1e9b3c; border-radius:10px; color:#1e9b3c; text-decoration:none; font-weight:600;">
+          Create an Account
+        </a>
+    
+      </div>
+    
+      <p class="social-hint" style="margin-top:35px;">
+        Serving customers across Ghana.
+      </p>
+    
       <p class="tagline">Powered by Scholars Hub</p>
-    </section>
+    
+    </div>
   </main>
-  <script type="module" src="/index.js"></script>
 </body>
 </html>
