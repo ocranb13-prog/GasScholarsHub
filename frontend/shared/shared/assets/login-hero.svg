@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 820" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Green hills at sunrise">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#062e17"/>
+      <stop offset="0.45" stop-color="#127a33"/>
+      <stop offset="0.78" stop-color="#5cc98a"/>
+      <stop offset="1" stop-color="#b9f0cf"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.55"/>
+      <stop offset="0.5" stop-color="#d9fbe6" stop-opacity="0.18"/>
+      <stop offset="1" stop-color="#d9fbe6" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="sun" cx="0.4" cy="0.35" r="0.75">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="0.6" stop-color="#e6fced"/>
+      <stop offset="1" stop-color="#9fe8bc"/>
+    </radialGradient>
+    <linearGradient id="lake" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3cb46c"/>
+      <stop offset="1" stop-color="#0a5a26"/>
+    </linearGradient>
+    <linearGradient id="far" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2e9a5a"/>
+      <stop offset="1" stop-color="#157a3a"/>
+    </linearGradient>
+    <linearGradient id="mid" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#128a3a"/>
+      <stop offset="1" stop-color="#0a5f28"/>
+    </linearGradient>
+    <linearGradient id="near" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0a6a2a"/>
+      <stop offset="1" stop-color="#053d18"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="640" height="820" fill="url(#sky)"/>
+
+  <!-- soft light streaks -->
+  <g stroke="#ffffff" stroke-linecap="round" opacity="0.22">
+    <line x1="60" y1="120" x2="170" y2="84" stroke-width="2"/>
+    <line x1="120" y1="190" x2="210" y2="162" stroke-width="1.5"/>
+    <line x1="430" y1="90" x2="540" y2="56" stroke-width="2"/>
+  </g>
+
+  <!-- sun + glow -->
+  <circle cx="380" cy="330" r="300" fill="url(#glow)"/>
+  <circle cx="380" cy="330" r="150" fill="url(#sun)"/>
+  <circle cx="380" cy="330" r="172" fill="none" stroke="#ffffff" stroke-opacity="0.28" stroke-width="2"/>
+
+  <!-- flame emblem in the sun -->
+  <g transform="translate(380 338) scale(1.05)">
+    <path d="M0 -74 C24 -44 50 -20 50 14 C50 46 28 70 0 70 C-28 70 -50 46 -50 14 C-50 -8 -36 -26 -22 -44 C-15 -26 -8 -22 0 -74 Z" fill="#1e9b3c"/>
+    <path d="M0 -8 C13 8 24 20 24 36 C24 52 13 62 0 62 C-13 62 -24 52 -24 36 C-24 22 -13 8 0 -8 Z" fill="#c9f5d8"/>
+  </g>
+
+  <!-- far range -->
+  <path d="M0 520 L70 470 L140 510 L230 400 L310 490 L400 430 L490 505 L560 455 L640 500 L640 700 L0 700 Z" fill="url(#far)" opacity="0.95"/>
+  <path d="M230 400 L310 490 L250 520 L205 470 Z" fill="#ffffff" opacity="0.10"/>
+  <path d="M400 430 L490 505 L430 525 L385 478 Z" fill="#ffffff" opacity="0.10"/>
+
+  <!-- middle range -->
+  <path d="M0 610 L90 520 L170 590 L270 470 L360 580 L450 500 L540 590 L640 520 L640 740 L0 740 Z" fill="url(#mid)"/>
+  <path d="M270 470 L360 580 L290 600 L235 540 Z" fill="#ffffff" opacity="0.09"/>
+  <path d="M90 520 L170 590 L110 612 L60 560 Z" fill="#ffffff" opacity="0.08"/>
+
+  <!-- near range -->
+  <path d="M0 690 L110 610 L210 680 L330 585 L440 680 L540 620 L640 690 L640 760 L0 760 Z" fill="url(#near)"/>
+  <path d="M330 585 L440 680 L360 700 L300 640 Z" fill="#ffffff" opacity="0.07"/>
+
+  <!-- lake -->
+  <rect x="0" y="716" width="640" height="104" fill="url(#lake)"/>
+  <ellipse cx="380" cy="742" rx="120" ry="9" fill="#ffffff" opacity="0.38"/>
+  <ellipse cx="380" cy="762" rx="84" ry="6" fill="#ffffff" opacity="0.26"/>
+  <ellipse cx="380" cy="780" rx="52" ry="4" fill="#ffffff" opacity="0.18"/>
+  <g stroke="#ffffff" stroke-linecap="round" opacity="0.16">
+    <line x1="60" y1="735" x2="190" y2="735" stroke-width="2"/>
+    <line x1="470" y1="752" x2="590" y2="752" stroke-width="2"/>
+    <line x1="120" y1="790" x2="240" y2="790" stroke-width="2"/>
+  </g>
+</svg>
